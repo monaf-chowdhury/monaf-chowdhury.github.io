@@ -16,9 +16,9 @@ links: # shown with their logos under the name
   - { label: Email, icon: fa-solid fa-envelope, url: "mailto:monafabdul15@gmail.com" }
   - { label: Scholar, icon: fa-brands fa-google-scholar, url: "https://scholar.google.com/citations?user=LBoyI9cAAAAJ" }
   - { label: GitHub, icon: fa-brands fa-github, url: "https://github.com/monaf-chowdhury" }
-  - { label: Kaggle, icon: fa-brands fa-kaggle, url: "https://www.kaggle.com/monafchowdhury" }
   - { label: LinkedIn, icon: fa-brands fa-linkedin, url: "https://www.linkedin.com/in/monaf-chowdhury" }
   - { label: X, icon: fa-brands fa-x-twitter, url: "https://x.com/monaf_chowdhury" }
+  - { label: Kaggle, icon: fa-brands fa-kaggle, url: "https://www.kaggle.com/monafchowdhury" }
 
 # ---- research ----
 research:
@@ -86,8 +86,8 @@ announcements:
 # Project pages to feature, by file name in _projects/. Title, authors, venue, summary and
 # links are read from each project page, so they stay in sync.
 featured:
+  - colap
   - gtrl
-  - goal-representations
   - lagea
   - t3time
   - countocc

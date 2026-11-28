@@ -3,7 +3,7 @@
  *
  * Everything is scoped under `.pp` and namespaced `pp-` so it cannot leak into
  * the rest of the theme. Accent colours are tokens; a page picks its palette
- * with `theme:` in front matter (sky | violet | teal | indigo | terracotta).
+ * with `theme:` in front matter (sky | violet | teal | indigo | terracotta | leaf | orange).
  * Surfaces are neutral to sit on the site's white Swiss theme, and corners are square.
  ******************************************************************************/
 
@@ -90,6 +90,17 @@
   --pp-accent-line: rgba(91, 144, 50, 0.38);
   --pp-second: #d9a52a;
   --pp-heat-1: #3e6b1c;
+}
+
+/* orange: Princeton orange. Text uses a darker shade so it stays readable on white,
+   and the runner-up turns steel blue, since the usual gold would read as the accent */
+.pp.pp-orange {
+  --pp-accent: #f58025;
+  --pp-accent-ink: #b5560b;
+  --pp-accent-soft: rgba(245, 128, 37, 0.1);
+  --pp-accent-line: rgba(245, 128, 37, 0.4);
+  --pp-second: #6f8fa8;
+  --pp-heat-1: #b5560b;
 }
 
 /* ---------------------------------------------------------------- hero ---- */
@@ -768,6 +779,14 @@
     padding-left: 1.4rem;
   }
 
+  .pp-indent-2 {
+    padding-left: 2.8rem;
+  }
+
+  .pp-indent-3 {
+    padding-left: 4.2rem;
+  }
+
   .pp-algo-ref {
     float: right;
     font-family: var(--pp-mono);
@@ -1250,6 +1269,17 @@
 
   td.is-left {
     text-align: left;
+  }
+
+  /* two-column spec sheets: the value column wraps instead of scrolling */
+  &.pp-table-spec td {
+    white-space: normal;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  &.pp-table-spec td:first-child {
+    white-space: nowrap;
   }
 }
 
@@ -1825,6 +1855,67 @@
     stroke-width: 1.2;
     stroke-dasharray: 6 5;
     opacity: 0.55;
+  }
+
+  /* CoLaP examples: the ice patch, walls, and routes that light up when chosen */
+  .pp-cl-ice {
+    fill: #e2f0f7;
+  }
+
+  .pp-cl-hatch {
+    stroke: #9fcde3;
+    stroke-width: 2.5;
+  }
+
+  .pp-cl-ice-edge {
+    fill: none;
+    stroke: #8cc3dd;
+    stroke-width: 1.2;
+  }
+
+  .pp-cl-wall {
+    fill: #3e4851;
+  }
+
+  .pp-cl-door {
+    stroke: var(--pp-muted);
+    stroke-width: 2;
+    stroke-dasharray: 3 3;
+  }
+
+  .pp-cl-switch {
+    fill: var(--pp-surface);
+    stroke: var(--pp-ink);
+    stroke-width: 1.6;
+  }
+
+  .pp-cl-fall {
+    stroke: var(--pp-warn);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  .pp-cl-route {
+    fill: none;
+    stroke: var(--pp-muted);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 5;
+    transition:
+      stroke 0.2s ease,
+      stroke-width 0.2s ease;
+
+    &.is-chosen {
+      stroke: var(--pp-accent);
+      stroke-width: 2.8;
+      stroke-dasharray: none;
+    }
+  }
+
+  .pp-cl-walkback {
+    fill: none;
+    stroke: var(--pp-warn);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 4;
   }
 }
 

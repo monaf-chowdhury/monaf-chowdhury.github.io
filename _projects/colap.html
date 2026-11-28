@@ -1,0 +1,1241 @@
+---
+layout: project
+title: Contingent Latent Planning
+description: CoLaP plans with a frozen latent world model when some outcomes cannot be undone. It samples several futures of each plan, scores them by a learned asymmetric time-to-goal, and lets the plan branch on what the agent will see.
+img: assets/img/projects/colap/thumb.jpg
+importance: -1
+category: research
+theme: orange
+venue: arXiv 2026 # shown on the homepage card
+paper_title: '<span class="pp-acr">Contingency Planning</span> with Latent World Models under Irreversible Outcomes'
+eyebrow: ["arXiv 2026", "CoLaP", "Latent world models"]
+authors:
+  - name: Abdul Monaf Chowdhury
+    affil: "1"
+    me: true
+  - name: Syed Nazmus Sakib
+    affil: "1"
+  - name: Ahanaf Hasan Ariq
+    affil: "2"
+  - name: Chandak Chakma
+    affil: "1"
+  - name: Nafiul Haque
+    affil: "1"
+  - name: Shifat E. Arman
+    affil: "3"
+  - name: Md Mehedi Hasan
+    affil: "1"
+affiliations:
+  - University of Dhaka
+  - Daffodil International School
+  - University of Oxford
+links:
+  - label: Paper
+    icon: fa-solid fa-file-pdf
+    soon: true
+  - label: arXiv
+    icon: ai ai-arxiv
+    soon: true
+  - label: Code
+    icon: fa-brands fa-github
+    soon: true
+  - label: BibTeX
+    icon: fa-solid fa-quote-right
+    url: "#citation"
+    ghost: true
+sections:
+  - { id: overview, label: Overview }
+  - { id: background, label: Background }
+  - { id: problem, label: The problem }
+  - { id: method, label: Method }
+  - { id: results, label: Results }
+  - { id: ablations, label: Ablations }
+  - { id: analysis, label: Analysis }
+  - { id: citation, label: Cite }
+scripts:
+  - /assets/js/projects/colap-examples.js
+bibtex: |
+  @article{chowdhury2026colap,
+    title   = {Contingency Planning with Latent World Models under Irreversible Outcomes},
+    author  = {Chowdhury, Abdul Monaf and Sakib, Syed Nazmus and Ariq, Ahanaf Hasan and Chakma, Chandak and Haque, Nafiul and Arman, Shifat E. and Hasan, Md Mehedi},
+    journal = {Preprint},
+    year    = {2026}
+  }
+
+# Table 1 of the paper: success rate (%), mean and std over four seeds of 50 episodes. Averages as reported.
+results:
+  methods: [LeWM, One future, MC-dropout, TEMPO, Sampler, CVaR, GCBC, GCIVL, GCIQL, CoLaP]
+  avg: [45.4, 53.6, 57.9, 44.2, 60.0, 58.1, 40.9, 56.9, 49.1, 66.8]
+  digits: 1
+  tasks:
+    - { name: TwoRoom-Trap, m: [75.0, 77.5, 96.5, 78.0, 98.5, 99.5, 40.5, 67.0, 42.5, 99.5], s: [6.0, 5.7, 1.9, 4.3, 1.0, 1.0, 4.4, 6.0, 8.7, 1.0] }
+    - { name: TwoRoom-Bridge, m: [39.0, 57.5, 59.5, 45.5, 76.0, 79.0, 42.5, 73.5, 29.5, 83.5], s: [8.2, 2.5, 4.4, 6.8, 7.1, 4.8, 5.0, 3.4, 6.6, 1.9] }
+    - { name: TwoRoom-Slip, m: [93.5, 100.0, 100.0, 94.0, 100.0, 99.5, 46.5, 100.0, 100.0, 100.0], s: [3.0, 0.0, 0.0, 2.8, 0.0, 1.0, 10.6, 0.0, 0.0, 0.0] }
+    - { name: TwoRoom-LockedDoor, m: [0.0, 60.5, 68.5, 35.5, 59.0, 57.5, 6.0, 0.0, 7.0, 71.0], s: [0.0, 7.9, 7.7, 4.4, 6.6, 4.4, 3.3, 0.0, 7.6, 6.1] }
+    - { name: Reacher-Thin, m: [60.5, 67.5, 71.5, 54.0, 79.0, 78.0, 47.0, 78.0, 73.5, 92.0], s: [2.5, 2.5, 1.9, 7.1, 5.3, 5.7, 5.3, 2.8, 3.4, 5.9] }
+    - { name: Reacher-Hazard, m: [57.0, 69.0, 73.0, 54.0, 66.5, 63.0, 53.0, 79.5, 76.0, 90.5], s: [2.0, 6.2, 7.4, 2.8, 4.1, 6.2, 4.2, 7.9, 6.7, 7.2] }
+    - { name: PushT-Pit, m: [37.5, 14.5, 12.5, 20.5, 15.0, 10.5, 42.0, 31.0, 30.5, 13.5], s: [3.4, 5.0, 6.2, 4.4, 3.5, 7.0, 2.8, 5.8, 1.9, 4.4] }
+    - { name: PushT-Pusher, m: [46.0, 36.0, 38.0, 15.5, 44.5, 36.0, 65.5, 50.5, 54.5, 50.5], s: [2.3, 2.8, 7.7, 4.1, 6.4, 4.3, 1.0, 6.0, 9.6, 5.4] }
+    - { name: Cube-Drop, m: [0.0, 0.0, 1.5, 0.5, 1.5, 0.0, 25.0, 32.5, 28.5, 0.5], s: [0.0, 0.0, 1.0, 1.0, 1.9, 0.0, 4.8, 10.0, 5.5, 1.0] }
+
+# Table 2: all eight combinations of the components on the four ablation tasks.
+ablation:
+  methods: [None, Time-to-goal, Sampler, Branching, Sampler + time-to-goal, Sampler + branching, Time-to-goal + branching, CoLaP]
+  avg: [55.4, 67.9, 61.9, 61.2, 88.9, 63.4, 70.1, 91.4]
+  digits: 1
+  tasks:
+    - { name: TwoRoom-Trap, m: [74.0, 77.5, 86.5, 78.0, 97.5, 84.5, 73.0, 99.5], s: [3.7, 5.7, 3.4, 7.5, 2.5, 4.4, 7.0, 1.0] }
+    - { name: TwoRoom-Bridge, m: [37.5, 57.5, 58.5, 47.0, 79.5, 66.0, 63.0, 83.5], s: [10.4, 2.5, 5.3, 7.4, 4.7, 3.7, 7.4, 1.9] }
+    - { name: Reacher-Thin, m: [54.0, 67.5, 58.0, 60.5, 89.0, 53.5, 71.5, 92.0], s: [4.3, 2.5, 5.7, 4.1, 5.3, 5.5, 3.4, 5.9] }
+    - { name: Reacher-Hazard, m: [56.0, 69.0, 44.5, 59.5, 89.5, 49.5, 73.0, 90.5], s: [2.8, 6.2, 1.0, 4.4, 6.6, 4.1, 7.6, 7.2] }
+
+# Table S11: does each kind of future show the fall? Probe on risky moments of held-out episodes.
+fall:
+  auroc:
+    methods: [One future, MC-dropout, Our sampler]
+    digits: 2
+    tasks:
+      - { name: TwoRoom-Trap, m: [0.64, 0.77, 0.88] }
+      - { name: TwoRoom-Bridge, m: [0.59, 0.71, 0.91] }
+      - { name: Reacher-Hazard, m: [0.71, 0.77, 0.94] }
+      - { name: PushT-Pusher, m: [0.63, 0.69, 0.85] }
+  brier:
+    methods: [One future, MC-dropout, Our sampler]
+    lower: true
+    digits: 3
+    tasks:
+      - { name: TwoRoom-Trap, m: [0.092, 0.075, 0.057] }
+      - { name: TwoRoom-Bridge, m: [0.068, 0.055, 0.043] }
+      - { name: Reacher-Hazard, m: [0.038, 0.034, 0.019] }
+      - { name: PushT-Pusher, m: [0.018, 0.017, 0.014] }
+  both:
+    methods: [One future, MC-dropout, Our sampler]
+    digits: 1
+    tasks:
+      - { name: TwoRoom-Trap, m: [0.0, 11.9, 31.0] }
+      - { name: TwoRoom-Bridge, m: [0.0, 8.7, 31.0] }
+      - { name: Reacher-Hazard, m: [0.0, 2.4, 10.4] }
+      - { name: PushT-Pusher, m: [0.0, 1.3, 5.9] }
+
+# Table S10: CoLaP on a second world model, with nothing retuned.
+world_models:
+  methods: [PLDM, LeWM]
+  ours: none
+  avg: [63.3, 66.8]
+  digits: 1
+  tasks:
+    - { name: TwoRoom-Trap, m: [84.5, 99.5], s: [7.0, 1.0] }
+    - { name: TwoRoom-Bridge, m: [87.5, 83.5], s: [4.4, 1.9] }
+    - { name: TwoRoom-Slip, m: [99.0, 100.0], s: [1.2, 0.0] }
+    - { name: TwoRoom-LockedDoor, m: [56.0, 71.0], s: [12.3, 6.1] }
+    - { name: Reacher-Thin, m: [94.0, 92.0], s: [6.3, 5.9] }
+    - { name: Reacher-Hazard, m: [89.0, 90.5], s: [4.8, 7.2] }
+    - { name: PushT-Pit, m: [12.5, 13.5], s: [1.0, 4.4] }
+    - { name: PushT-Pusher, m: [46.5, 50.5], s: [4.4, 5.4] }
+    - { name: Cube-Drop, m: [0.5, 0.5], s: [1.0, 1.0] }
+
+charts:
+  main:
+    title: Nine stochastic tasks
+    subtitle: Average success rate (%) · LeWM planners, our futures in open loop, offline GCRL, CoLaP
+    unit: "%"
+    label_w: 6.5rem
+    legend:
+      - { label: "Runner-up: our sampler in open loop", kind: "is-second" }
+      - { label: "CoLaP", kind: "is-hl" }
+    bars:
+      - { label: LeWM, value: 45.4, note: "LeWM's published planner: one prediction, latent distance" }
+      - { label: One future, value: 53.6, note: "One prediction, scored by our time-to-goal" }
+      - { label: MC-dropout, value: 57.9, note: "8 futures from test-time dropout" }
+      - { label: TEMPO, value: 44.2, note: "A symmetric learned temporal distance" }
+      - { label: Sampler, value: 60.0, second: true, divider: true, note: "Our 8 futures and time-to-goal, one action sequence" }
+      - { label: CVaR, value: 58.1, note: "Our futures, scored by the worst 2 of 8" }
+      - { label: GCBC, value: 40.9, divider: true }
+      - { label: GCIVL, value: 56.9 }
+      - { label: GCIQL, value: 49.1 }
+      - { label: CoLaP, value: 66.8, hl: true, divider: true, note: "+6.8 over the runner-up, +21.4 over LeWM's planner" }
+  ablation:
+    title: Every combination of the three components
+    subtitle: Average success rate (%) on TwoRoom-Trap, TwoRoom-Bridge, Reacher-Thin and Reacher-Hazard
+    unit: "%"
+    label_w: 12.5rem
+    legend:
+      - { label: "Best without branching", kind: "is-second" }
+      - { label: "CoLaP", kind: "is-hl" }
+    bars:
+      - { label: None, value: 55.4, note: "One predicted future, latent distance, one action sequence" }
+      - { label: Time-to-goal, value: 67.9, divider: true }
+      - { label: Sampler, value: 61.9 }
+      - { label: Branching, value: 61.2 }
+      - { label: Sampler + time-to-goal, value: 88.9, second: true, divider: true }
+      - { label: Sampler + branching, value: 63.4 }
+      - { label: Time-to-goal + branching, value: 70.1 }
+      - { label: CoLaP (all three), value: 91.4, hl: true, divider: true }
+  futures:
+    title: Number of sampled futures K
+    subtitle: CoLaP · average success (%) on the four ablation tasks
+    unit: "%"
+    label_w: 9.5rem
+    bars:
+      - { label: 1 predicted future, value: 70.1 }
+      - { label: 8 futures, value: 91.4, hl: true, note: "The K that CoLaP uses" }
+      - { label: 16 futures, value: 90.4 }
+      - { label: 32 futures, value: 87.9 }
+  cost:
+    title: The same eight futures, four ways to score them
+    subtitle: Sampler in open loop, no branching · average success (%) on the four ablation tasks
+    unit: "%"
+    label_w: 12rem
+    bars:
+      - { label: Latent distance, value: 61.9, note: "LeWM's own cost" }
+      - { label: TEMPO, value: 57.8, note: "A symmetric temporal distance blended with the latent one" }
+      - { label: Symmetric time-to-goal, value: 61.1 }
+      - { label: Asymmetric time-to-goal, value: 88.9, hl: true, divider: true, note: "Ours. Best on every task" }
+  time:
+    title: Equal planning time
+    subtitle: TwoRoom-Trap, TwoRoom-Bridge, Reacher-Thin, PushT-Pusher · average success (%)
+    unit: "%"
+    label_w: 12rem
+    bars:
+      - { label: One future · 300 samples, value: 59.6 }
+      - { label: One future · same time, value: 61.8, note: "6,000 to 6,600 CEM samples, so one re-plan takes as long as CoLaP's" }
+      - { label: CoLaP, value: 81.4, hl: true, divider: true }
+---
+
+<section class="pp-section" id="overview">
+  <div class="pp-tldr">
+    <span class="pp-kicker">TL;DR</span>
+    <p>
+      Latent world models plan by predicting where each action leads, and their planners judge a plan by <em>one</em> predicted future and its
+      latent distance to the goal. When the world is stochastic and some outcomes cannot be undone, that score hides the risk: the prediction
+      averages the fall away, the distance cannot tell a stranded agent from one that will arrive, and a fixed action sequence cannot react to
+      what the agent sees. <strong>CoLaP</strong> scores each plan by its expected time to the goal instead. It samples several futures, prices
+      them with a learned asymmetric time-to-goal, and lets the plan branch on future observations, on top of a frozen world model and from
+      reward-free offline data.
+    </p>
+  </div>
+
+  <div class="pp-stats pp-wide">
+    <div class="pp-stat">
+      <div class="pp-stat-value">66.8<small>%</small></div>
+      <div class="pp-stat-label">Average success on 9 stochastic navigation, reaching and manipulation tasks</div>
+      <span class="pp-stat-delta">+6.8 over next best</span>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-value">+21.4<small>pts</small></div>
+      <div class="pp-stat-label">Over LeWM's published planner, on the same frozen world model</div>
+      <span class="pp-stat-delta">+47% relative</span>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-value">6<small>of 6</small></div>
+      <div class="pp-stat-label">Navigation and reaching tasks where CoLaP is best or tied for best</div>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-value">0<small>labels</small></div>
+      <div class="pp-stat-label">No rewards and no failure labels. Irreversibility is learned from the data.</div>
+    </div>
+  </div>
+
+  <div class="pp-figure pp-wide">
+    <div class="pp-fig-frame">
+      {%
+        include figure.liquid
+        path="assets/img/projects/colap/fig1_mean_trap.jpg"
+        alt="Four panels. Possible futures of crossing an ice patch, some falling through; the world model's single prediction, the mean, which shows no fall; a planner on that prediction crossing and falling; and CoLaP's futures going around the ice."
+        zoomable=true
+        loading="eager"
+      %}
+    </div>
+    <p class="pp-caption">
+      <b>Figure 1. The mean trap.</b> (a) A plan that crosses the ice has two outcomes: the agent crosses, or it falls through and can no longer
+      reach the goal \(g\). Trained with squared error, the world model predicts the mean of these futures, which matches neither and shows no
+      fall. (b) A planner that scores this one predicted future crosses the ice and falls in some episodes. CoLaP samples several futures, scores
+      them by their expected time to the goal, and goes around.
+    </p>
+  </div>
+</section>
+
+<section class="pp-section" id="background">
+  <span class="pp-kicker">Background</span>
+  <h2>Planning inside a learned latent space</h2>
+  <p>
+    The setting is goal-conditioned control from pixels, fully offline and reward-free. The agent gets a dataset of image trajectories with their
+    actions, no rewards, and no further access to the environment. At test time it starts from an observation \(o_1\), receives a goal image
+    \(o_g\), and succeeds if it reaches the goal before the episode ends. Every action \(a_t\) is a chunk of five consecutive environment actions,
+    so one planning step covers five control steps.
+  </p>
+  <p>A latent world model predicts the future in a learned embedding space instead of in pixels. It has an encoder and a predictor:</p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ z_t = \mathrm{enc}_\theta(o_t), \qquad \hat z_{t+1} = \mathrm{pred}_\phi(z_t, a_t) \]</div>
+    <div class="pp-eq-tag">latent world model</div>
+  </div>
+  <p>
+    CoLaP builds on <a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a> (LeWM; Maes et al., 2026), which trains both networks end to end
+    from pixels and plans far faster than world models built on foundation-model features:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ \mathcal{L}_{\text{LeWM}} = \lVert \hat z_{t+1} - z_{t+1} \rVert_2^2 + \lambda\, \mathrm{SIGReg}(Z) \]</div>
+    <div class="pp-eq-tag">LeWM loss</div>
+  </div>
+  <p>
+    The first term pulls each prediction toward the true next embedding, and SIGReg pushes the embeddings toward an isotropic Gaussian so they
+    cannot collapse. One LeWM is trained per task and then <strong>kept frozen</strong>. To plan, the predictor rolls out a candidate sequence of
+    \(H\) chunks from \(\hat z_1 = \mathrm{enc}_\theta(o_1)\), feeding back its own predictions, and the planner compares the last prediction with
+    the goal embedding \(z_g = \mathrm{enc}_\theta(o_g)\):
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ a^*_{1:H} = \arg\min_{a_{1:H}}\ \lVert \hat z_{H+1} - z_g \rVert_2^2 \]</div>
+    <div class="pp-eq-tag">latent planning</div>
+  </div>
+  <p>
+    The Cross-Entropy Method (CEM) solves this by sampling plans from a Gaussian, scoring them, and refitting the Gaussian to the best ones. The
+    agent executes the first few chunks, observes the result and replans, as in model predictive control. <strong>Each plan is scored by a single
+    predicted future and its distance to the goal.</strong>
+  </p>
+</section>
+
+<section class="pp-section" id="problem">
+  <span class="pp-kicker">The problem</span>
+  <h2>When some outcomes cannot be undone</h2>
+  <p class="pp-lede">
+    In a stochastic environment the same action chunk can lead to several outcomes, and some of them are irreversible. An agent crossing thin
+    ice may fall through, and a pushed block may slip into a pit. Once that happens, the goal is out of reach.
+  </p>
+  <p>
+    So a policy should be judged by its expected time to the goal. Let \(\tau \le L\) be the number of chunks the agent takes to reach the goal,
+    where \(L\) is the episode length and \(\tau = L\) if the agent never arrives:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ \min_\pi\ \mathbb{E}_\pi[\tau], \qquad a_t \sim \pi(\cdot \mid o_{1:t}, o_g) \]</div>
+    <div class="pp-eq-tag">expected time to goal</div>
+  </div>
+  <p>
+    The expectation runs over the stochastic transitions of the environment. An irreversible failure sets \(\tau = L\), so it costs the whole
+    episode. Two small examples show what this objective asks for.
+  </p>
+
+  <div class="pp-grid pp-grid-2">
+    <div class="pp-card pp-example" style="margin: 0">
+      <div class="pp-card-title"><span class="pp-kicker">Example 1</span>Ice</div>
+      <p>
+        The direct path to the goal takes 10 chunks and crosses a patch of ice. Halfway, the agent falls through with probability 0.5 and is stuck
+        for the rest of the episode, so \(\tau = L = 50\). The direct path takes \(0.5 \cdot 10 + 0.5 \cdot 50 = 30\) chunks in expectation, while a
+        detour around the ice takes 20. <strong>The detour is better.</strong>
+      </p>
+    </div>
+    <div class="pp-card pp-example" style="margin: 0">
+      <div class="pp-card-title"><span class="pp-kicker">Example 2</span>Locked door</div>
+      <p>
+        Two doors lead to the goal in 10 chunks each, and one of them is locked at random. Picking the locked door costs 8 more chunks to walk to
+        the other, so guessing takes \(0.5 \cdot 10 + 0.5 \cdot 18 = 14\) in expectation. A switch that shows which door is locked costs a 2-chunk
+        detour, after which the agent walks straight to the open door in 12. <strong>Checking the switch is better.</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="pp-widget pp-wide" id="pp-colap-examples">
+    <div class="pp-widget-head">
+      <div><span class="pp-kicker">Interactive</span><span class="pp-widget-title">What each way of scoring a plan decides</span></div>
+      <span class="pp-muted">Exact values for Examples 1 and 2, in action chunks</span>
+    </div>
+    <div class="pp-widget-body" data-pp-tabs>
+      <div class="pp-tabs-bar">
+        <div class="pp-seg" role="tablist" aria-label="Example">
+          <button type="button" role="tab" id="ex-tab-ice" aria-controls="ex-ice" aria-selected="true">Example 1 · Ice</button>
+          <button type="button" role="tab" id="ex-tab-door" aria-controls="ex-door" aria-selected="false">Example 2 · Locked door</button>
+        </div>
+      </div>
+
+      <div class="pp-tabpanel" role="tabpanel" id="ex-ice" aria-labelledby="ex-tab-ice">
+        <div class="pp-widget-grid" style="margin-top: 1rem">
+          <svg class="pp-diagram" viewBox="0 0 380 200" role="img" aria-labelledby="ice-title ice-desc">
+            <title id="ice-title">The ice crossing</title>
+            <desc id="ice-desc">
+              A direct path from the start to the goal crosses a patch of ice, where the agent can fall through. A longer detour arcs around the ice.
+              The route CoLaP chooses is drawn solid.
+            </desc>
+            <defs>
+              <pattern id="cl-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="pp-cl-ice" width="9" height="9"></rect>
+                <line class="pp-cl-hatch" x1="0" y1="0" x2="0" y2="9"></line>
+              </pattern>
+              <marker id="cl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" class="pp-d-arrow-muted"></path>
+              </marker>
+            </defs>
+            <rect x="145" y="84" width="90" height="72" fill="url(#cl-hatch)"></rect>
+            <rect class="pp-cl-ice-edge" x="145" y="84" width="90" height="72"></rect>
+            <path class="pp-cl-route" data-route="detour" d="M50,111 C 92,14 288,14 328,111" marker-end="url(#cl-arrow)"></path>
+            <path class="pp-cl-route" data-route="cross" d="M53,120 L324,120" marker-end="url(#cl-arrow)"></path>
+            <path class="pp-cl-fall" d="M183,113 L197,127 M197,113 L183,127"></path>
+            <circle class="pp-d-node" cx="40" cy="120" r="8"></circle>
+            <circle class="pp-d-goal" cx="340" cy="120" r="13"></circle>
+            <text class="pp-d-italic" x="340" y="125" text-anchor="middle" style="fill: #fff">g</text>
+            <text class="pp-d-small pp-d-halo" x="96" y="140" text-anchor="middle">10 chunks</text>
+            <text class="pp-d-small pp-d-halo" x="190" y="176" text-anchor="middle" data-p-label>falls with p = 0.50</text>
+            <text class="pp-d-small pp-d-halo" x="190" y="30" text-anchor="middle" data-detour-label>detour · 20 chunks</text>
+            <text class="pp-d-small" x="40" y="148" text-anchor="middle">start</text>
+          </svg>
+          <div>
+            <div class="pp-control">
+              <label for="ex-p"><span>Chance of falling through, \(p\)</span><output data-p-out>0.50</output></label>
+              <input class="pp-range" id="ex-p" type="range" min="0" max="1" step="0.05" value="0.5" data-p>
+            </div>
+            <div class="pp-control">
+              <label for="ex-detour"><span>Length of the detour</span><output data-detour-out>20 chunks</output></label>
+              <input class="pp-range" id="ex-detour" type="range" min="12" max="48" step="1" value="20" data-detour>
+            </div>
+            <p class="pp-muted" style="font-size: 0.84rem; margin: 0">
+              A fall strands the agent for the whole 50-chunk episode. Bars show what each score charges for the crossing, on a 0–50 chunk scale.
+            </p>
+          </div>
+        </div>
+
+        <div class="pp-readout" style="margin-top: 1.25rem">
+          <div class="pp-readrow" data-row="one">
+            <span class="pp-readrow-name">One predicted future: the mean shows no fall</span>
+            <span class="pp-readrow-val"><b data-v>10.0</b> chunks · <span data-pick>crosses</span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 20%"></span></span>
+          </div>
+          <div class="pp-readrow" data-row="sym">
+            <span class="pp-readrow-name">Symmetric time-to-goal: a fall adds at most one chunk</span>
+            <span class="pp-readrow-val">≤ <b data-v>10.5</b> chunks · <span data-pick>crosses</span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 21%"></span></span>
+          </div>
+          <div class="pp-readrow is-hl" data-row="exp">
+            <span class="pp-readrow-name">Expected time to the goal, \((1-p)\cdot 10 + p\cdot 50\) (CoLaP)</span>
+            <span class="pp-readrow-val"><b data-v>30.0</b> chunks · <span data-pick>goes around</span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 60%"></span></span>
+          </div>
+          <div class="pp-readrow is-ink" data-row="detour">
+            <span class="pp-readrow-name">The detour, under every score</span>
+            <span class="pp-readrow-val"><b data-v>20.0</b> chunks<span data-pick></span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 40%"></span></span>
+          </div>
+        </div>
+        <p class="pp-widget-foot" data-ice-summary>
+          One predicted future charges the crossing 10 chunks and the symmetric score at most 10.5. Both are below the 20-chunk detour, so both
+          planners cross and fall in 50% of episodes. Averaged over outcomes the crossing costs <b>30 chunks</b>, so CoLaP goes around.
+        </p>
+      </div>
+
+      <div class="pp-tabpanel" role="tabpanel" id="ex-door" aria-labelledby="ex-tab-door">
+        <div class="pp-widget-grid" style="margin-top: 1rem">
+          <svg class="pp-diagram" viewBox="0 0 380 210" role="img" aria-labelledby="door-title door-desc">
+            <title id="door-title">The locked door</title>
+            <desc id="door-desc">
+              A wall with two doors separates the start from the goal, and one door is locked at random. A switch below the start shows which one.
+              The route a branching planner chooses is drawn solid.
+            </desc>
+            <defs>
+              <marker id="cl-arrow-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" class="pp-d-arrow-muted"></path>
+              </marker>
+            </defs>
+            <rect class="pp-cl-wall" x="226" y="12" width="8" height="34"></rect>
+            <rect class="pp-cl-wall" x="226" y="70" width="8" height="72"></rect>
+            <rect class="pp-cl-wall" x="226" y="166" width="8" height="32"></rect>
+            <path class="pp-cl-door" d="M230,46 L230,70"></path>
+            <path class="pp-cl-door" d="M230,142 L230,166"></path>
+            <path class="pp-cl-walkback" d="M220,64 C 200,92 200,118 220,148"></path>
+            <path class="pp-cl-route" data-route="guess" d="M78,101 C 130,60 180,58 230,58 C 282,58 312,80 327,104" marker-end="url(#cl-arrow-d)"></path>
+            <path class="pp-cl-route" data-route="switch" d="M70,113 L70,160 M80,172 C 140,176 186,154 230,154 C 282,154 312,132 327,114" marker-end="url(#cl-arrow-d)"></path>
+            <rect class="pp-cl-switch" x="62" y="164" width="16" height="16"></rect>
+            <circle cx="70" cy="172" r="2.6" style="fill: var(--pp-ink)"></circle>
+            <circle class="pp-d-node" cx="70" cy="105" r="8"></circle>
+            <circle class="pp-d-goal" cx="340" cy="109" r="13"></circle>
+            <text class="pp-d-italic" x="340" y="114" text-anchor="middle" style="fill: #fff">g</text>
+            <text class="pp-d-small" x="70" y="88" text-anchor="middle">start</text>
+            <text class="pp-d-small pp-d-halo" x="150" y="52" text-anchor="middle">10 chunks</text>
+            <text class="pp-d-small pp-d-halo" x="104" y="200" text-anchor="middle" data-switch-label>switch · +2</text>
+            <text class="pp-d-small pp-d-halo" x="196" y="110" text-anchor="end" data-walk-label>+8 if locked</text>
+            <text class="pp-d-small pp-d-halo" x="300" y="188" text-anchor="middle">one locked, ½ each</text>
+          </svg>
+          <div>
+            <div class="pp-control">
+              <label for="ex-switch"><span>Detour to the switch, \(s\)</span><output data-switch-out>2 chunks</output></label>
+              <input class="pp-range" id="ex-switch" type="range" min="0" max="10" step="1" value="2" data-switch>
+            </div>
+            <div class="pp-control">
+              <label for="ex-walk"><span>Walk to the other door, \(w\)</span><output data-walk-out>8 chunks</output></label>
+              <input class="pp-range" id="ex-walk" type="range" min="0" max="20" step="1" value="8" data-walk>
+            </div>
+            <p class="pp-muted" style="font-size: 0.84rem; margin: 0">
+              Each door is 10 chunks from the start, and each is locked with probability ½. Bars use a 0–30 chunk scale.
+            </p>
+          </div>
+        </div>
+
+        <div class="pp-readout" style="margin-top: 1.25rem">
+          <div class="pp-readrow" data-row="guess">
+            <span class="pp-readrow-name">Guess a door, \(10 + \tfrac12 w\)</span>
+            <span class="pp-readrow-val"><b data-v>14.0</b> chunks<span data-pick></span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 47%"></span></span>
+          </div>
+          <div class="pp-readrow is-warn" data-row="ol">
+            <span class="pp-readrow-name">Visit the switch as one action sequence sees it, \(s + 10 + \tfrac12 w\)</span>
+            <span class="pp-readrow-val"><b data-v>16.0</b> chunks<span data-pick></span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 53%"></span></span>
+          </div>
+          <div class="pp-readrow is-hl" data-row="check">
+            <span class="pp-readrow-name">Check the switch, then choose (branching), \(s + 10\)</span>
+            <span class="pp-readrow-val"><b data-v>12.0</b> chunks<span data-pick></span></span>
+            <span class="pp-readrow-track"><span class="pp-readrow-bar" style="width: 40%"></span></span>
+          </div>
+        </div>
+        <p class="pp-widget-foot" data-door-summary>
+          Checking the switch costs <b>12 chunks</b> against <b>14</b> for a guess, so a branching plan looks first. One action sequence has to pick
+          its door before it sees the switch, so to it the visit is 2 wasted chunks (16) and it guesses.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Three ways the latent planner fails</h3>
+  <p>The planner of the previous section takes the ice and skips the switch, for three reasons.</p>
+  <div class="pp-grid pp-grid-3 pp-wide">
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Failure 1</span>It sees one future</div>
+      <p>
+        LeWM is trained with squared error, so it predicts the <em>mean</em> of the next embedding. On the ice, that mean lies between crossing
+        and falling and matches neither, so the planner never sees the fall.
+      </p>
+      <p class="pp-muted">Fixed by sampled futures.</p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Failure 2</span>It scores distance, not arrival</div>
+      <p>
+        The latent distance measures how close the agent is to the goal, not whether it can still reach it. A fallen agent 5 chunks from the goal
+        can score better than an agent 5 chunks into the detour, yet it never arrives.
+      </p>
+      <p class="pp-muted">Fixed by an asymmetric time-to-goal.</p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Failure 3</span>One sequence for every future</div>
+      <p>
+        A single action sequence cannot depend on which door the switch shows. So the visit to the switch looks like 2 wasted chunks, and the
+        planner never checks.
+      </p>
+      <p class="pp-muted">Fixed by observation-conditioned branching.</p>
+    </div>
+  </div>
+
+  <p>The first failure is not something a better optimizer can fix. A planner that only sees the mean cannot tell a safe world from a risky one.</p>
+  <div class="pp-card pp-prop">
+    <div class="pp-card-title"><span class="pp-kicker">Theorem 1</span>The mean trap</div>
+    <p>
+      Call a planner <em>mean-only</em> if all it knows about the dynamics is the mean predictor
+      \(m(z,a) = \mathbb{E}[z_{t+1} \mid z_t = z,\, a_t = a]\), whatever its cost, search budget or replanning. LeWM's planner is one, since its
+      predictor learns \(m\). Let \(H \lt T \lt L\) and \(p \in (0,1)\). There are two environments \(M_1\) and \(M_2\) with the same \(m\), in
+      both of which crossing reaches the goal in \(T\) chunks, and in \(M_2\) alone the crossing enters an irreversible outcome with probability
+      \(p\). Every mean-only planner \(\Pi\) loses
+    </p>
+    <p style="text-align: center">\( G_{M_1}(\Pi) + G_{M_2}(\Pi) \,\ge\, \big\lfloor p\,(L - T)/2 \big\rfloor \)</p>
+    <p>
+      chunks of expected time against the best policy, summed over the two environments. With an exact sampler, an exact time-to-goal and many
+      futures, the planner that minimizes CoLaP's score has a zero gap in both.
+    </p>
+  </div>
+</section>
+
+<section class="pp-section" id="method">
+  <span class="pp-kicker">Method</span>
+  <h2>Score a plan by its expected time to the goal</h2>
+  <p class="pp-lede">
+    All three failures have the same cause: the planner scores a plan as if the environment were deterministic. A plan should instead be scored
+    by the expected time the agent needs to reach the goal, over all possible outcomes. That weighs every outcome by how often it happens, counts
+    time instead of distance, and rewards looking first when it saves time later.
+  </p>
+  <p>
+    CoLaP estimates this score on top of a frozen LeWM, with one component for each failure. LeWM is never changed, and the two new networks are
+    trained once per task from the same reward-free data.
+  </p>
+
+  <ol class="pp-steps pp-wide">
+    <li>
+      <b>Sampled futures</b>A small sampler turns each prediction into a sample of the next embedding, so every plan gets \(K = 8\) futures and an
+      irreversible outcome is no longer averaged away.
+    </li>
+    <li>
+      <b>An asymmetric time-to-goal</b>A learned quasimetric replaces the latent distance. Falling in is short and getting out is long, so a fall
+      no longer looks close to the goal.
+    </li>
+    <li>
+      <b>Branching</b>Each plan carries an alternative that the agent can switch to after it observes the outcome of the first chunks, so the plan
+      can depend on what the agent will see.
+    </li>
+  </ol>
+
+  <div class="pp-figure pp-wide">
+    <div class="pp-fig-frame">
+      {%
+        include figure.liquid
+        path="assets/img/projects/colap/fig3_components.jpg"
+        alt="Three panels. One predicted embedding between two clusters of outcomes, and samples that cover both; a latent distance map where a fall looks close to the goal, beside a time-to-goal map where entering the fall is short and leaving it is long; and one action sequence guessing a door, beside branching that checks a switch first."
+        zoomable=true
+      %}
+    </div>
+    <p class="pp-caption">
+      <b>Figure 2. The three components.</b> (a) LeWM predicts one embedding \(\hat z\), the mean of two outcomes, and the sampler turns it into
+      \(K\) samples \(\tilde z^{(k)}\) that cover both. (b) The cost of reaching \(g\) from each point, with a fallen agent on the ice. The latent
+      distance places the fall close to \(g\), while the time-to-goal makes the way in short and the way out long. (c) Each colour is one lock
+      state, and its path takes the door of its colour. One action sequence must guess a door, while branching checks the switch first.
+    </p>
+  </div>
+
+  <h3>1 · A cross-fitted future sampler</h3>
+  <p>
+    To see the risk on the ice, the planner needs futures that keep the outcomes apart. A small network \(g_\psi\) sits on top of the frozen
+    predictor and turns each prediction into a sample, which is fed back into the predictor. For a plan \(a_{1:H}\) and noise
+    \(\epsilon^{(k)}_t \sim \mathcal{N}(0, I)\), the \(k\)-th future starts from \(\tilde z^{(k)}_1 = \mathrm{enc}_\theta(o_1)\) and continues as
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \hat z^{(k)}_{t+1} = \mathrm{pred}_\phi\big(\tilde z^{(k)}_t,\, a_t\big), \qquad \tilde z^{(k)}_{t+1} = \hat z^{(k)}_{t+1} + g_\psi\big(\hat z^{(k)}_{t+1},\, \epsilon^{(k)}_t\big). \]
+    </div>
+    <div class="pp-eq-tag">sampled futures</div>
+  </div>
+  <p>
+    Every later prediction in a future builds on its earlier samples, and \(K\) independent noise sequences give \(K\) futures of the same plan.
+    The sampler is trained with the energy score, a proper scoring rule:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \mathcal{L}_{\text{ES}} = \mathbb{E}\big[\lVert \tilde z_{t+1} - z_{t+1} \rVert_2\big] - \tfrac12\, \mathbb{E}\big[\lVert \tilde z_{t+1} - \tilde z'_{t+1} \rVert_2\big], \]
+    </div>
+    <div class="pp-eq-tag">energy score</div>
+  </div>
+  <p>
+    where \(\tilde z_{t+1}\) and \(\tilde z'_{t+1}\) are two samples with independent noise for the same prediction from real frames. The first
+    term pulls the samples toward the real outcome and the second pushes them apart. Its expectation is lowest only when the samples follow the
+    true distribution of the next embedding, so \(g_\psi\) learns the distribution of LeWM's error, and the samples spread over the outcomes
+    instead of sitting on the prediction.
+  </p>
+  <p>
+    <strong>Cross-fitting.</strong> LeWM's error is smaller on its own training data, which it saw for many epochs and can partly memorize, so a
+    sampler trained there would underestimate the spread. LeWM and the sampler are therefore trained on disjoint episodes from the same behaviour
+    policy: the sampler uses 5,000 episodes that LeWM never sees. Moments where a random outcome can happen next, such as an agent at the edge of
+    the ice, are rare, so they are oversampled into half of every epoch. They are found from the logged position alone, never the outcome, so
+    each window's outcome distribution stays unbiased. At planning time all CEM candidates share the same noise, so any difference between them
+    comes from their actions and not from sampling luck.
+  </p>
+
+  <h3>2 · An asymmetric time-to-goal</h3>
+  <p>
+    A fallen agent can lie close to the goal, yet it never arrives. So the planner should score how soon a future reaches the goal, not how close
+    it ends. CoLaP learns a time-to-goal \(d(z, z')\), the fewest action chunks needed to go from embedding \(z\) to \(z'\), and scores the \(k\)-th
+    future of a plan, and the plan itself, as
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \begin{gathered} J^{(k)}(a_{1:H}) = \sum_{t=1}^{H} \min\big(d(\tilde z^{(k)}_{t+1}, z_g),\, 1\big) + d\big(\tilde z^{(k)}_{H+1}, z_g\big), \\[4pt] V(a_{1:H}) = \frac{1}{K} \sum_{k=1}^{K} J^{(k)}(a_{1:H}). \end{gathered} \]
+    </div>
+    <div class="pp-eq-tag">time to the goal</div>
+  </div>
+  <p>
+    The first term counts the chunks a future spends before it reaches the goal, and the second adds the chunks it still needs after the plan
+    ends, about zero if it has already arrived. The average \(V\) estimates the expected time of the objective above, and the planner minimizes it
+    in place of the latent distance.
+  </p>
+  <p>
+    For this to penalize a fall, \(d\) has to place a fallen agent far from the goal. Let the agent on the ice be at \(z\) and fall through, in one
+    chunk, to \(z'\). Then \(d(z, z') \le 1\), while getting back out is impossible. A <em>symmetric</em> \(d\) cannot express that: it sets
+    \(d(z', z) = d(z, z') \le 1\), and the triangle inequality gives
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ d(z', z_g) \,\le\, d(z', z) + d(z, z_g) \,\le\, 1 + d(z, z_g). \]</div>
+    <div class="pp-eq-tag">why symmetry fails</div>
+  </div>
+  <p>
+    With a symmetric \(d\), falling through the ice costs at most one extra chunk, although the fallen agent never reaches the goal. CoLaP's
+    \(d\) is therefore a <em>quasimetric</em>, which obeys the triangle inequality but need not be symmetric, built as a metric residual network:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">\[ d(z, z') = \lVert f(z) - f(z') \rVert_2 + \max_i\, \big[h_i(z) - h_i(z')\big]_+ \]</div>
+    <div class="pp-eq-tag">MRN quasimetric</div>
+  </div>
+  <p>
+    Here \(f\) and \(h\) are two heads of one network and \([x]_+ = \max(x, 0)\). The first term is symmetric and the second is not, and both obey
+    the triangle inequality, so \(d\) is a quasimetric for any weights. It is trained with quasimetric RL:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \max_d\ \mathbb{E}_{z, z'}\big[\varphi(d(z, z'))\big] \quad \text{s.t.} \quad \mathbb{E}_{z_t, z_{t+1}}\big[[d(z_t, z_{t+1}) - 1]_+^2\big] \le \eta^2 \]
+    </div>
+    <div class="pp-eq-tag">QRL objective</div>
+  </div>
+  <p>
+    The objective pushes \(d\) up between random frames, and the constraint keeps it at most one chunk between consecutive frames of an episode.
+    Because \(d\) obeys the triangle inequality, it then learns the fewest chunks between two frames in the data. \(\varphi\) flattens above a cap
+    of \(C = 50\) chunks, so pairs that are already far apart are barely pushed further.
+  </p>
+
+  <div class="pp-card pp-prop">
+    <div class="pp-card-title"><span class="pp-kicker">Proposition 1 · Corollary 1</span>Irreversibility without labels</div>
+    <p>
+      With exact constraints, every maximizer of the QRL objective equals \(d^\star(z, z') = \min\big(n(z, z'),\, C\big)\) on the pairs it samples,
+      where \(n\) is the fewest one-chunk transitions in the data that lead from \(z\) to \(z'\). Now let \(A\) be a set of states, not containing
+      the goal, that no transition in the data ever leaves. Then for every \(z' \in A\) and \(z \notin A\),
+    </p>
+    <p style="text-align: center">\( d^\star(z', z) = C \qquad \text{while} \qquad d^\star(z, z') \le 1 \text{ for every observed step into } A. \)</p>
+    <p>
+      No episode recovers from a fall, so the step in stays short while nothing stops the way out from growing to the cap. The time-to-goal learns
+      which outcomes are irreversible from the data alone, and the average over futures then weighs each one by how often it happens, so CoLaP
+      needs no risk parameter.
+    </p>
+  </div>
+
+  <p>
+    The planner evaluates \(d\) on sampled embeddings, which lie near real embeddings but not exactly on them, and a network trained only on real
+    embeddings can read such a small offset as several chunks. A second constraint, with its own multiplier, keeps small perturbations cheap in
+    both directions:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \mathbb{E}\big[[d(z + \xi, z) - \delta]_+^2 + [d(z, z + \xi) - \delta]_+^2\big] \le \eta^2, \qquad \xi \sim \mathcal{N}(0, \sigma^2 I) \]
+    </div>
+    <div class="pp-eq-tag">noise constraint</div>
+  </div>
+  <p>
+    When both terms are at most \(\delta\), the triangle inequality gives \(|d(z + \xi, z_g) - d(z, z_g)| \le \delta\) for any goal. Since \(d\) is
+    trained on LeWM's training frames and never sees its predictions, it needs no cross-fitting.
+  </p>
+
+  <div class="pp-card pp-prop">
+    <div class="pp-card-title"><span class="pp-kicker">Corollary 2</span>A symmetric time-to-goal undercharges an irreversible outcome</div>
+    <p>
+      Take two futures of the same plan that agree up to chunk \(s\). For a symmetric \(d\) whose sampled steps cost at most one chunk, the score of
+      a future that enters an irreversible outcome exceeds the other by at most \(3(H + 1 - s) \le 3H\) chunks, <strong>however long the episode
+      is</strong>. A symmetric planner can then prefer a risky route over a safe one that takes longer. Under \(d^\star\) the way back costs
+      \(C \ge L\), so entering the outcome costs the whole episode.
+    </p>
+  </div>
+
+  <h3>3 · Observation-conditioned branching</h3>
+  <p>
+    For the locked door, a good plan checks the switch and then walks to the open door. Its later actions depend on what the agent observes on
+    the way, which one action sequence cannot express. So every candidate is a pair: a root plan \(a_{1:H}\) and an alternative \(a'_{1:H}\).
+    Every future follows the root for the first \(b\) chunks; the agent then observes \(o_{b+1}\) and either keeps the root or switches.
+  </p>
+  <p>
+    Futures that are close in embedding space look the same to the agent at that point, so they must continue the same way. CoLaP splits the
+    \(K\) futures into two groups \(\mathcal{G}_1, \mathcal{G}_2\) by 2-means on their embeddings \(\tilde z^{(k)}_{b+1}\), and each group takes
+    whichever continuation gives it the lower total time:
+  </p>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ V_b = \frac{1}{K} \sum_{j=1}^{2} \min\Big\{ \sum_{k \in \mathcal{G}_j} J^{(k)}(a_{1:H}),\ \sum_{k \in \mathcal{G}_j} J^{(k)}\big(a_{1:b},\, a'_{b+1:H}\big) \Big\} \]
+    </div>
+    <div class="pp-eq-tag">branched value</div>
+  </div>
+  <p>
+    The switched futures continue from the root's samples at chunk \(b\), with the same noise. CoLaP branches after \(b \in \{1, 2\}\) and takes
+    \(V = \min_b V_b\). Since each group can keep the root, \(V_b\) never exceeds the root's own value. The agent executes only the first two chunks
+    of the root and then replans, so the alternative is never executed directly. Its job is to let the planner value a root that gathers
+    information, such as the visit to the switch.
+  </p>
+  <div class="pp-card pp-prop">
+    <div class="pp-card-title"><span class="pp-kicker">Proposition 3</span>Information must come first</div>
+    <p>
+      Branching never scores a pair worse than its better single sequence, and it scores it the same whenever one continuation is best for both
+      groups. In particular, with exact futures, if every future at chunk \(b+1\) is either already inside an irreversible outcome or at one common
+      embedding, branching adds nothing. It lowers the score only when the agent observes something <em>before</em> an irreversible outcome that
+      changes its best continuation: the classical value of information, applied to contingent plans in latent space.
+    </p>
+  </div>
+
+  <h3>Putting it together</h3>
+  <div class="pp-eq">
+    <div class="pp-eq-math">
+      \[ \big(a^*_{1:H},\, a'^*_{1:H}\big) = \arg\min_{a_{1:H},\, a'_{1:H}}\ \min_{b \in \{1, 2\}}\ V_b\big(a_{1:H},\, a'_{1:H}\big) \]
+    </div>
+    <div class="pp-eq-tag">CoLaP planning problem</div>
+  </div>
+  <p>
+    CEM searches the root and the alternative together, as one plan of \(2H\) chunks, and scores each candidate pair in three steps: the sampler
+    rolls out \(K\) futures, the time-to-goal scores them, and each group of futures keeps the root or switches. The agent executes the first two
+    chunks of the best root before it replans.
+  </p>
+
+  <div class="pp-figure pp-wide">
+    <div class="pp-fig-frame">
+      {%
+        include figure.liquid
+        path="assets/img/projects/colap/fig2_planning_step.jpg"
+        alt="Three panels. Imagined futures of a crossing plan, some falling, and of a detour plan, all arriving; their times to the goal, where the fallen futures sit in a red zone and the detour has the lower mean; and the agent executing the first chunks of the detour."
+        zoomable=true
+      %}
+    </div>
+    <p class="pp-caption">
+      <b>Figure 3. One planning step.</b> (a) The sampler imagines several futures of each candidate plan, and some futures of the crossing fall
+      through the ice. (b) The time-to-goal scores each future, and a fall costs the rest of the episode. The average over futures ranks the detour
+      first, while one predicted future ranks the crossing first. (c) The agent executes the first chunks of the best plan and then replans.
+    </p>
+  </div>
+
+  <details class="pp-details">
+    <summary>Algorithm 1: one CoLaP re-plan <span class="pp-muted">pseudo-code</span></summary>
+    <div class="pp-details-body">
+      <p class="pp-muted" style="font-size: 0.88rem">
+        Requires a frozen LeWM \((\mathrm{enc}_\theta, \mathrm{pred}_\phi)\), the sampler \(g_\psi\), the time-to-goal \(d\), a goal image \(o_g\),
+        horizon \(H\) and \(K\) futures.
+      </p>
+      <ol class="pp-algo">
+        <li>Encode the goal, \(z_g \leftarrow \mathrm{enc}_\theta(o_g)\)</li>
+        <li><strong>for</strong> each replanning step <strong>do</strong></li>
+        <li class="pp-indent">Encode the current observation, \(\tilde z^{(k)}_1 \leftarrow \mathrm{enc}_\theta(o)\)</li>
+        <li class="pp-indent">Initialise a Gaussian over plan pairs \((a_{1:H}, a'_{1:H})\)</li>
+        <li class="pp-indent"><strong>for</strong> each CEM iteration <strong>do</strong></li>
+        <li class="pp-indent-2">Draw noise \(\epsilon^{(k)}_{1:H}\) for \(k = 1, \dots, K\), shared by every candidate</li>
+        <li class="pp-indent-2">Sample candidate pairs from the Gaussian</li>
+        <li class="pp-indent-2"><strong>for</strong> each candidate <strong>do</strong></li>
+        <li class="pp-indent-3">Roll out \(K\) futures of both plans <span class="pp-algo-ref">sampled futures</span></li>
+        <li class="pp-indent-3">Score every future with \(J^{(k)}\) <span class="pp-algo-ref">time to the goal</span></li>
+        <li class="pp-indent-3">Group the futures, \(V \leftarrow \min_b V_b\) <span class="pp-algo-ref">branched value</span></li>
+        <li class="pp-indent-2"><strong>end for</strong></li>
+        <li class="pp-indent-2">Refit the Gaussian to the lowest-\(V\) candidates</li>
+        <li class="pp-indent"><strong>end for</strong></li>
+        <li class="pp-indent">Execute the first two chunks of the best root plan \(a^*_{1:H}\)</li>
+        <li><strong>end for</strong></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="pp-details">
+    <summary>Architecture and settings <span class="pp-muted">the same on all nine tasks</span></summary>
+    <div class="pp-details-body">
+      <div class="pp-table-wrap">
+        <table class="pp-table pp-table-spec">
+          <tbody>
+            <tr>
+              <td>World model</td>
+              <td>
+                LeWM: a ViT-Tiny encoder maps each 224 × 224 frame to a 192-d embedding, and a 6-layer transformer predictor reads the last three
+                embeddings and action chunks. Trained per task, then frozen.
+              </td>
+            </tr>
+            <tr>
+              <td>Future sampler</td>
+              <td>
+                MLP with two hidden layers of 512, reading the prediction and 16-d Gaussian noise. Its last layer starts at zero, so before training it
+                returns LeWM's prediction. 8 draws per window, 20 epochs on the 5,000 held-out episodes.
+              </td>
+            </tr>
+            <tr>
+              <td>Time-to-goal</td>
+              <td>
+                MRN on standardized embeddings: one MLP with two hidden layers of 512 and two 64-d heads \(f\) and \(h\). Cap \(C = 50\) chunks,
+                tolerance \(\eta = 0.25\), noise constraint \(\delta = 0.5\) with \(\sigma \sim \mathcal{U}[0, 0.2]\). 60,000 steps, multipliers by dual
+                ascent.
+              </td>
+            </tr>
+            <tr>
+              <td>Planner</td>
+              <td>
+                CEM with 300 candidate pairs, 30 elites and 15 iterations. Horizon \(H = 5\) chunks (10 on TwoRoom-LockedDoor), two chunks executed per
+                re-plan, \(K = 8\) futures, branch after chunk 1 or 2, two groups by 2-means.
+              </td>
+            </tr>
+            <tr>
+              <td>Compute</td>
+              <td>One workstation with an NVIDIA RTX 5090 (32 GB), on top of stable-worldmodel.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="pp-section" id="results">
+  <span class="pp-kicker">Results</span>
+  <h2>Nine stochastic tasks, ten planners</h2>
+  <p>
+    The tasks are built on the four environments of LeWM: a point that moves between two rooms, a two-link arm, a pusher that moves a T-shaped
+    block, and a robot arm that carries a cube. Seven tasks add a fixed, visible hazard. At every step inside it the agent, or the object it moves,
+    enters an irreversible outcome with a probability set so that a typical crossing fails half the time; afterwards it freezes and turns dark,
+    and the goal is out of reach. The last two test other kinds of randomness: in <span class="pp-mono">TwoRoom-LockedDoor</span> one of two doors
+    is locked at random and a switch shows which (Example 2), and in <span class="pp-mono">TwoRoom-Slip</span> random pushes move the agent but
+    nothing is irreversible, as a control.
+  </p>
+
+  <div class="pp-figure">
+    <div class="pp-fig-frame">
+      {%
+        include figure.liquid
+        path="assets/img/projects/colap/fig4_tasks.jpg"
+        alt="Before and after frames for four tasks: a point agent falling through ice, a reacher arm breaking on a patch, a T-block falling into a pit, and a cube slipping into a hole in the table."
+        zoomable=true
+      %}
+    </div>
+    <p class="pp-caption">
+      <b>Figure 4. Four of the nine tasks</b>, as LeWM sees them. Each column shows one training episode before (top) and after (bottom) its
+      irreversible outcome: the agent falls through the ice, the arm breaks on the patch, the block falls into the pit, and the cube slips into the
+      hole.
+    </p>
+  </div>
+
+  <details class="pp-details">
+    <summary>All nine tasks <span class="pp-muted">random event · data · episodes</span></summary>
+    <div class="pp-details-body">
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Random event</th>
+              <th scope="col">Irreversible</th>
+              <th scope="col">Data</th>
+              <th scope="col">Episodes (LeWM + sampler)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>TwoRoom-Trap</td><td class="is-left">the agent falls through the ice</td><td>✓</td><td class="is-left">expert</td><td>10,000 + 5,000</td></tr>
+            <tr><td>TwoRoom-Bridge</td><td class="is-left">the agent falls at the cracked door</td><td>✓</td><td class="is-left">expert, takes the nearer door</td><td>10,000 + 5,000</td></tr>
+            <tr><td>TwoRoom-Slip</td><td class="is-left">a 5 px push in a random direction</td><td>–</td><td class="is-left">expert</td><td>10,000 + 5,000</td></tr>
+            <tr><td>TwoRoom-LockedDoor</td><td class="is-left">one of two doors is locked</td><td>–</td><td class="is-left">expert, picks a door before the lamps light</td><td>6,000 + 5,000</td></tr>
+            <tr><td>Reacher-Thin</td><td class="is-left">the arm breaks on a 4 cm patch</td><td>✓</td><td class="is-left">random actions, 200 steps</td><td>10,000 + 5,000</td></tr>
+            <tr><td>Reacher-Hazard</td><td class="is-left">the arm breaks on a 7 cm patch</td><td>✓</td><td class="is-left">random actions, 200 steps</td><td>10,000 + 5,000</td></tr>
+            <tr><td>PushT-Pit</td><td class="is-left">the block falls into the pit</td><td>✓</td><td class="is-left">PushT expert, replayed</td><td>12,685 + 5,000</td></tr>
+            <tr><td>PushT-Pusher</td><td class="is-left">the pusher falls into the pit</td><td>✓</td><td class="is-left">PushT expert, replayed</td><td>12,685 + 5,000</td></tr>
+            <tr><td>Cube-Drop</td><td class="is-left">the cube falls into the hole</td><td>✓</td><td class="is-left">OGBench scripted expert</td><td>10,000 + 5,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pp-table-note">
+        The sampler's episodes are collected the same way as LeWM's, and LeWM never sees them. On TwoRoom-LockedDoor the expert picks a door before
+        the lamps show the lock, so its actions carry no information about it.
+      </p>
+    </div>
+  </details>
+
+  <p>
+    The protocol follows LeWM: a test task pairs a start observation from a held-out episode with the goal image 25 steps later in the same
+    episode, chosen so that the straight route crosses the hazard. Every score is the success rate over 50 episodes, averaged over four seeds. The
+    nine baselines come from three families, and every planner uses the same frozen LeWM:
+  </p>
+  <div class="pp-grid pp-grid-3 pp-wide">
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">LeWM planners</span></div>
+      <p>LeWM's published planner; one predicted future scored by our time-to-goal; MC-dropout with 8 futures; and TEMPO, a symmetric temporal distance.</p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Our futures, open loop</span></div>
+      <p>Our sampler and time-to-goal with one action sequence for all futures, scored by the mean or by CVaR, the mean of the worst two.</p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Offline GCRL</span></div>
+      <p>GCBC, GCIVL and GCIQL, goal-conditioned policies trained on the frozen LeWM embeddings, with no world model at test time.</p>
+    </div>
+  </div>
+
+  <div class="pp-wide" style="margin-top: 2rem">
+    {% include project/hbar_chart.liquid chart=page.charts.main %}
+    <div class="pp-takeaway">
+      <p>
+        <span class="pp-pos">+6.8 points</span> over the runner-up, our sampler in open loop (+11% relative), and +21.4 over LeWM's published
+        planner on the same world model (+47% relative). CoLaP is best or tied for best on all six navigation and reaching tasks, by up to 13.0
+        points. On TwoRoom-Trap every planner that samples several futures reaches at least 96.5%, against 77.5% for one predicted future, and on
+        the control task TwoRoom-Slip, where nothing is irreversible, CoLaP still reaches 100%.
+      </p>
+      <p class="pp-muted">
+        The exceptions are the three manipulation tasks, where a GCRL policy finishes ahead because the planner fails even without the risk. On
+        Cube-Drop the arm fills most of the image and LeWM's embedding barely registers where the cube is, so the planner drops the cube and matches
+        the arm pose of the goal. On PushT-Pit the safe route first takes the pusher away from the goal image, and a five-chunk horizon rarely
+        completes it; LeWM's own planner pushes straight across and is the best planner there.
+      </p>
+    </div>
+    <details class="pp-details">
+      <summary>Per-task results <span class="pp-muted">9 tasks × 10 methods</span></summary>
+      <div class="pp-details-body">
+        {% include project/results_table.liquid group=page.results %}
+        <p class="pp-table-note">
+          Success rate (%) ± standard deviation over four seeds of 50 episodes. Bold marks the best in each row and underline the runner-up. Every
+          baseline that samples futures uses 8, as CoLaP does.
+        </p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="pp-section" id="ablations">
+  <span class="pp-kicker">Ablations</span>
+  <h2>What each component contributes</h2>
+  <p>
+    The ablations run on TwoRoom-Trap, TwoRoom-Bridge, Reacher-Thin and Reacher-Hazard. With the hazard switched off, one predicted future solves
+    at least 99.5% of each, so these tasks separate the irreversible outcome from every other planning failure. All eight combinations of the
+    three components are tested.
+  </p>
+
+  <div class="pp-wide" style="margin-top: 1.5rem">
+    {% include project/hbar_chart.liquid chart=page.charts.ablation %}
+  </div>
+
+  <div class="pp-grid pp-grid-3 pp-wide">
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Sampled futures</span></div>
+      <p>
+        Without the sampler, success drops on every task, by 17.5 to 26.5 points. Its gain depends on the score: with the time-to-goal it adds 20.0
+        to 22.0 points on every task, with the latent distance only 6.5 on average. The sampler shows the risk, and the time-to-goal charges for it.
+      </p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Time-to-goal</span></div>
+      <p>
+        Swapping it for the latent distance costs 15.0 to 41.0 points, the largest drop of the three on average. It is also the strongest component
+        alone: with one predicted future it raises success by 3.5 to 20.0 points.
+      </p>
+    </div>
+    <div class="pp-card">
+      <div class="pp-card-title"><span class="pp-kicker">Branching</span></div>
+      <p>
+        Removing it costs only 1.0 to 4.0 points here, because a fall comes without warning and no observation can change the best plan. It pays when
+        looking first saves time: on TwoRoom-LockedDoor with a perfect model, it lifts success from 59.0% to 87.0%.
+      </p>
+    </div>
+  </div>
+
+  <details class="pp-details pp-wide">
+    <summary>Per-task ablation <span class="pp-muted">4 tasks × 8 combinations</span></summary>
+    <div class="pp-details-body">
+      {% include project/results_table.liquid group=page.ablation %}
+      <p class="pp-table-note">
+        Success rate (%) ± standard deviation over four seeds. Without the sampler the planner uses one predicted future, without the time-to-goal it
+        uses LeWM's latent distance, and without branching it plans one action sequence.
+      </p>
+    </div>
+  </details>
+
+  <h3>Three design choices</h3>
+  <div class="pp-wide" data-pp-tabs style="margin-top: 1.25rem">
+    <div class="pp-tabs-bar">
+      <div class="pp-seg" role="tablist" aria-label="Design choice">
+        <button type="button" role="tab" id="dc-tab-k" aria-controls="dc-k" aria-selected="true">Number of futures</button>
+        <button type="button" role="tab" id="dc-tab-asym" aria-controls="dc-asym" aria-selected="false">Asymmetry</button>
+        <button type="button" role="tab" id="dc-tab-time" aria-controls="dc-time" aria-selected="false">Equal planning time</button>
+      </div>
+      <span class="pp-muted" style="font-size: 0.82rem">Hover or focus a bar for its value</span>
+    </div>
+
+    <div class="pp-tabpanel" role="tabpanel" id="dc-k" aria-labelledby="dc-tab-k">
+      <p class="pp-panel-blurb">
+        CoLaP scores a plan by the average time-to-goal over \(K\) futures. Few futures make that average noisy, and every extra future adds a
+        rollout to every candidate.
+      </p>
+      {% include project/hbar_chart.liquid chart=page.charts.futures %}
+      <div class="pp-takeaway">
+        <p>
+          Success rises from <span class="pp-pos">70.1% to 91.4%</span> between one predicted future and eight sampled ones, then stops improving:
+          90.4% at 16 and 87.9% at 32. More futures add cost without adding success, so CoLaP uses \(K = 8\).
+        </p>
+      </div>
+    </div>
+
+    <div class="pp-tabpanel" role="tabpanel" id="dc-asym" aria-labelledby="dc-tab-asym">
+      <p class="pp-panel-blurb">
+        The same eight sampled futures, without branching, scored by four costs, so that only the cost changes.
+      </p>
+      {% include project/hbar_chart.liquid chart=page.charts.cost %}
+      <div class="pp-takeaway">
+        <p>
+          The asymmetric time-to-goal averages <span class="pp-pos">88.9%</span> and is the best cost on every task. A symmetric time-to-goal reaches
+          61.1%, no better than LeWM's latent distance at 61.9%, and TEMPO's temporal distance reaches 57.8%. Only an asymmetric \(d\) charges an
+          irreversible outcome as a goal that can no longer be reached.
+        </p>
+      </div>
+    </div>
+
+    <div class="pp-tabpanel" role="tabpanel" id="dc-time" aria-labelledby="dc-tab-time">
+      <p class="pp-panel-blurb">
+        CoLaP rolls out several futures for every candidate, so each re-plan takes longer. Here one predicted future gets 20 to 22 times more CEM
+        samples, so that a re-plan takes as long as one of CoLaP's.
+      </p>
+      {% include project/hbar_chart.liquid chart=page.charts.time %}
+      <div class="pp-takeaway">
+        <p>
+          The extra search helps only on TwoRoom-Trap, by 10.0 points, and moves the other tasks by −1.5 to +1.5. CoLaP stays ahead on all four
+          tasks, by <span class="pp-pos">12.0 to 26.0 points</span>. A larger search cannot recover an outcome that one prediction has already
+          averaged away, as Theorem 1 predicts for any search budget.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pp-section" id="analysis">
+  <span class="pp-kicker">Analysis</span>
+  <h2>Does it work for the reason it should?</h2>
+
+  <h3>The sampled futures show the fall</h3>
+  <p>
+    CoLaP rests on the claim that LeWM's single prediction hides the irreversible outcome while sampled futures show it. This is tested on risky
+    moments of held-out episodes, where the agent or its object is near the hazard and has not fallen yet. A linear probe labels each predicted
+    next embedding as fallen or not, and the fall share \(q\) is the fraction labelled fallen, compared across one predicted future, 32 MC-dropout
+    passes and 64 draws of the sampler.
+  </p>
+  <div class="pp-wide">
+    <h4 class="pp-table-title">AUROC of the fall share against the real outcome ↑</h4>
+    {% include project/results_table.liquid group=page.fall.auroc %}
+    <h4 class="pp-table-title">Brier score ↓</h4>
+    {% include project/results_table.liquid group=page.fall.brier %}
+    <h4 class="pp-table-title">Moments whose futures hold both outcomes (%)</h4>
+    {% include project/results_table.liquid group=page.fall.both %}
+    <p class="pp-table-note">
+      Risky moments and their real fall rates: TwoRoom-Trap 4,222 at 7.2%, TwoRoom-Bridge 9,727 at 5.5%, Reacher-Hazard 19,389 at 2.3%,
+      PushT-Pusher 32,413 at 1.5%. "Both outcomes" means \(0 \lt q \lt 1\): the predictions hold a fall and a non-fall.
+    </p>
+  </div>
+  <p style="margin-top: 1.25rem">
+    The sampler has the lowest Brier score and the highest AUROC on all four tasks. One predicted future never holds both outcomes, and dropout
+    rarely does. On the moments that did end in a fall, the probe still labels the single prediction as not fallen, with a logit of −1.4 to −1.7
+    against 4.2 to 5.6 for the real frame. <strong>This is the mean trap of Theorem 1, measured.</strong>
+  </p>
+
+  <div class="pp-figure pp-wide">
+    <div class="pp-fig-frame">
+      {%
+        include figure.liquid
+        path="assets/img/projects/colap/figS2_qualitative.jpg"
+        alt="Left: a test episode in which the one-future planner walks onto the ice and falls while CoLaP goes around. Right: three context frames and the real next frame, in which the agent fell; the single prediction shows no fall, while two of CoLaP's eight samples show one."
+        zoomable=true
+      %}
+    </div>
+    <p class="pp-caption">
+      <b>Figure 5. The mean trap on TwoRoom-Trap.</b> (a) In test episode 13, one predicted future walks onto the ice and falls, while CoLaP goes
+      around it. (b) A held-out moment on the ice where the agent did fall: the three context frames, the real next frame, and LeWM's single
+      prediction, which shows no fall. (c) CoLaP's eight samples for the same moment: two of them fall, a share of 0.25, close to the real fall
+      rate on the ice of 0.29. Each prediction is shown as the nearest real frame with the same probe label.
+    </p>
+  </div>
+
+  <details class="pp-details">
+    <summary>Calibration of the fall share <span class="pp-muted">real fall rate against predicted share</span></summary>
+    <div class="pp-details-body">
+      <div class="pp-fig-frame">
+        {%
+          include figure.liquid
+          path="assets/img/projects/colap/figS1_calibration.jpg"
+          alt="Four calibration plots of real fall rate against predicted fall share for one future, MC-dropout and the sampler."
+          zoomable=true
+        %}
+      </div>
+      <p class="pp-caption">
+        The real fall rate against the predicted fall share \(q\) on the risky moments, in one bin for \(q = 0\) and four bins of width 0.25. The
+        dotted line is perfect calibration.
+      </p>
+    </div>
+  </details>
+
+  <h3>Branching, with a perfect model</h3>
+  <p>
+    Branching pays only if the agent observes something before an irreversible outcome that changes its best continuation (Proposition 3). With a
+    learned model, a planner can miss such an observation simply because its predictions are wrong. To test branching on its own, LeWM is replaced
+    by the simulator and the learned time-to-goal by the true one, with 64 futures per plan.
+  </p>
+  <div class="pp-table-wrap pp-wide">
+    <table class="pp-table">
+      <thead>
+        <tr>
+          <th scope="col">Cost · planner</th>
+          <th scope="col">TwoRoom-Trap (fell)</th>
+          <th scope="col">TwoRoom-LockedDoor (checked switch)</th>
+          <th scope="col">TwoRoom-Slip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Expected time · open loop</td><td>100.0 <span class="sd">(0.0)</span></td><td>59.0 <span class="sd">(0.0)</span></td><td>100.0</td></tr>
+        <tr><td>Expected time · branching</td><td class="is-ours">100.0 <span class="sd">(0.0)</span></td><td class="is-ours">87.0 <span class="sd">(73.5)</span></td><td class="is-ours">100.0</td></tr>
+        <tr><td>Sum of distances · open loop</td><td>82.0 <span class="sd">(18.0)</span></td><td>36.0 <span class="sd">(0.0)</span></td><td>99.5</td></tr>
+        <tr><td>Sum of distances · branching, mean</td><td>83.0 <span class="sd">(17.0)</span></td><td>87.5 <span class="sd">(75.0)</span></td><td>99.5</td></tr>
+        <tr><td>Sum of distances · branching, CVaR</td><td>96.0 <span class="sd">(4.0)</span></td><td>55.0 <span class="sd">(55.0)</span></td><td>99.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pp-table-note">
+    Success rate (%) over four seeds of 50 episodes. In brackets: the episodes (%) that fell on TwoRoom-Trap, and that visited the switch on
+    TwoRoom-LockedDoor.
+  </p>
+  <p style="margin-top: 1.25rem">
+    On TwoRoom-LockedDoor, branching raises success from <span class="pp-pos">59.0% to 87.0%</span>, winning 59 episodes and losing 3. It visits the
+    switch in 73.5% of episodes, while the open-loop planner never does. On TwoRoom-Trap a fall comes without warning, and both planners reach
+    100%, so branching neither helps nor hurts. With the sum of distances, no planner handles both tasks: branching with the mean reaches 87.5% on
+    the locked door but falls in 17.0% of the ice episodes, and CVaR falls in only 4.0% but reaches 55.0% on the door. The expected time handles
+    both with one objective.
+  </p>
+
+  <h3>The gain is where the hazard hurts</h3>
+  <p>
+    For each hazard task, the <em>loss</em> is what the hazard costs one predicted future (its success with the hazard switched off, minus its
+    success with it on), and the <em>gain</em> is what CoLaP adds over it. The gain tracks the loss with a Spearman correlation of
+    <span class="pp-pos">0.93</span>, and wherever the loss exceeds 5 points, CoLaP wins back 61 to 100% of it.
+  </p>
+  <div class="pp-table-wrap pp-wide">
+    <table class="pp-table">
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th scope="col">Hazard off</th>
+          <th scope="col">Loss</th>
+          <th scope="col">Gain</th>
+          <th scope="col">Won back (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>TwoRoom-Trap</td><td>100.0</td><td>22.5</td><td>22.0</td><td>98</td></tr>
+        <tr><td>TwoRoom-Bridge</td><td>100.0</td><td>42.5</td><td>26.0</td><td>61</td></tr>
+        <tr><td>Reacher-Thin</td><td>100.0</td><td>32.5</td><td>24.5</td><td>75</td></tr>
+        <tr><td>Reacher-Hazard</td><td>99.5</td><td>30.5</td><td>21.5</td><td>70</td></tr>
+        <tr><td>PushT-Pit</td><td>19.5</td><td>5.0</td><td>−1.0</td><td>–</td></tr>
+        <tr><td>PushT-Pusher</td><td>50.5</td><td>14.5</td><td>14.5</td><td>100</td></tr>
+        <tr><td>Cube-Drop</td><td>0.0</td><td>0.0</td><td>0.5</td><td>–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pp-table-note">Success points (%). On PushT-Pit and Cube-Drop one predicted future fails even with the hazard off, so there is nothing to win back.</p>
+  <p style="margin-top: 1.25rem">CoLaP fixes the irreversible outcome, not other planning failures.</p>
+
+  <h3>Robustness</h3>
+  <p>
+    <strong>Hazard probability.</strong> Every component is trained where a crossing fails half the time. Tested at 0.25 and 0.75 without
+    retraining, CoLaP stays ahead of one predicted future at every probability, and its gain grows with the risk: from 7.5 to 23.0 points on
+    TwoRoom-Trap, and from 11.5 to 37.5 on Reacher-Thin. <strong>A second world model.</strong> Swapping LeWM for PLDM, with nothing retuned, gives
+    an average of 63.3% against 66.8%, and seven of the nine tasks differ by at most 4.0 points. Clipping every CEM candidate to the action range
+    changes CoLaP by −2.5 to −0.5 points, and the ablation conclusions hold with \(K = 32\) futures.
+  </p>
+  <details class="pp-details">
+    <summary>Robustness tables <span class="pp-muted">hazard probability · second world model</span></summary>
+    <div class="pp-details-body">
+      <h4 class="pp-table-title">Test-time hazard probability</h4>
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead>
+            <tr>
+              <th scope="col">Task · hazard probability</th>
+              <th scope="col">One future</th>
+              <th scope="col" class="is-ours">CoLaP</th>
+              <th scope="col">Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>TwoRoom-Trap · 0.25</td><td>92.0<span class="sd">±1.6</span></td><td class="is-ours is-best">99.5<span class="sd">±1.0</span></td><td>+7.5</td></tr>
+            <tr><td>TwoRoom-Trap · 0.50</td><td>77.5<span class="sd">±5.7</span></td><td class="is-ours is-best">99.5<span class="sd">±1.0</span></td><td>+22.0</td></tr>
+            <tr><td>TwoRoom-Trap · 0.75</td><td>70.5<span class="sd">±7.5</span></td><td class="is-ours is-best">93.5<span class="sd">±1.9</span></td><td>+23.0</td></tr>
+            <tr><td>Reacher-Thin · 0.25</td><td>86.5<span class="sd">±2.5</span></td><td class="is-ours is-best">98.0<span class="sd">±4.0</span></td><td>+11.5</td></tr>
+            <tr><td>Reacher-Thin · 0.50</td><td>67.5<span class="sd">±2.5</span></td><td class="is-ours is-best">92.0<span class="sd">±5.9</span></td><td>+24.5</td></tr>
+            <tr><td>Reacher-Thin · 0.75</td><td>50.0<span class="sd">±6.3</span></td><td class="is-ours is-best">87.5<span class="sd">±5.3</span></td><td>+37.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 class="pp-table-title">CoLaP on two world models</h4>
+      {% include project/results_table.liquid group=page.world_models %}
+      <p class="pp-table-note">Success rate (%) ± standard deviation over four seeds. All components are trained at \(p = 0.5\); CoLaP uses 8 futures throughout.</p>
+    </div>
+  </details>
+
+  <h3>Limitations</h3>
+  <p>
+    CoLaP changes how a plan is scored, not the world model it plans with. When planning fails even without the risk, as on the manipulation tasks,
+    a better score cannot help. Branching also depends on the quality of the sampled futures: it can only act on an observation the futures
+    actually show.
+  </p>
+</section>

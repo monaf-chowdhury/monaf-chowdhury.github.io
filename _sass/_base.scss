@@ -917,6 +917,49 @@ footer.sticky-bottom {
     }
   }
 
+  // Jump links to each section, square like the rest of the site
+  .pub-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 0.5rem;
+
+    a,
+    span {
+      padding: 6px 12px;
+      border: 1px solid var(--global-rule-color);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    a {
+      color: var(--global-text-color);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--global-rule-color);
+        color: var(--global-bg-color);
+        text-decoration: none;
+      }
+    }
+
+    .is-empty {
+      border-style: dashed;
+      border-color: var(--global-divider-color);
+      color: var(--global-text-color-light);
+      cursor: default;
+    }
+  }
+
+  // Keep jump targets clear of the fixed navbar
+  h2.bibliography[id],
+  .pub-anchor {
+    scroll-margin-top: 80px;
+  }
+
   // Year headings as Swiss section labels
   h2.bibliography {
     color: var(--global-signal-color);
