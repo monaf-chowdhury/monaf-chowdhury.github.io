@@ -403,8 +403,8 @@ ninja.data = [{
           section: "News",},{id: "news-submitted-our-journal-paper-from-the-wellcome-leap-in-utero-project-a-noise-tolerant-wearable-device-for-unsupervised-in-home-monitoring-of-fetal-movements-to-information-fusion",
           title: 'Submitted our journal paper from the Wellcome Leap In Utero project, A Noise-Tolerant...',
           description: "",
-          section: "News",},{id: "news-submitted-contingency-planning-with-latent-world-models-under-irreversible-outcomes-to-cvpr-39-27",
-          title: 'Submitted Contingency Planning with Latent World Models under Irreversible Outcomes to CVPR &amp;#39;27...',
+          section: "News",},{id: "news-submitted-four-papers-to-cvpr-39-27-contingency-planning-with-latent-world-models-under-irreversible-outcomes-graph-anchors-training-free-long-horizon-planning-with-latent-world-models-sample-many-score-one-best-of-k-can-misrank-video-world-models-and-what-if-surg-generating-counterfactual-tool-tissue-interaction-in-laparoscopic-surgery",
+          title: 'Submitted four papers to CVPR &amp;#39;27: Contingency Planning with Latent World Models under...',
           description: "",
           section: "News",},{id: "news-our-paper-beyond-visible-evidence-open-world-amodal-counting-under-spatial-occlusion-got-accepted-to-wacv-39-27",
           title: 'Our paper Beyond Visible Evidence: Open-World Amodal Counting Under Spatial Occlusion got accepted...',
@@ -429,6 +429,11 @@ ninja.data = [{
           description: "another project with an image 🎉",
           section: "Projects",handler: () => {
               window.location.href = "/projects/9_project.html";
+            },},{id: "projects-contingent-latent-planning",
+          title: 'Contingent Latent Planning',
+          description: "CoLaP plans with a frozen latent world model when some outcomes cannot be undone. It samples several futures of each plan, scores them by a learned asymmetric time-to-goal, and lets the plan branch on what the agent will see.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/colap.html";
             },},{id: "projects-open-world-amodal-counting",
           title: 'Open World Amodal Counting',
           description: "CountOCC counts the objects you cannot see, by reconstructing their features under the occluder and checking its attention against an unoccluded view.",
